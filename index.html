@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>如绵书法工作室 · 宋韵三维雅集展厅</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap">
+    <canvas id="gallery-canvas"></canvas>
+  </div>
+
+  <!-- 载入帷幕 -->
+  <div id="loading-veil" class="loading-veil">
+    <div class="veil-card">
+      <div class="seal-stamp">如綿</div>
+      <h1>如绵书法工作室 · 宋韵三维雅集</h1>
+      <p id="loading-status">正在铺展宣纸、悬置团扇与碑帖……</p>
+      <div class="ink-bar"><div id="loading-fill" class="ink-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- 顶部题签与功能按钮 -->
+  <header class="hud-top">
+    <div class="brand-plaque">
+      <div class="seal-stamp sm">如綿</div>
+      <div class="brand-text">
+        <div class="brand-title">如绵书法工作室 · 宋韵三维雅集</div>
+        <div class="brand-sub">主讲李娜 · 晋唐宋元碑帖临创示范 · 半日静坐半日读书</div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-scroll" class="song-btn" type="button" title="展开或收拢手卷">
+        <span class="btn-dot"></span><span id="label-scroll">收卷</span>
+      </button>
+      <button id="btn-light" class="song-btn" type="button" title="切换晴窗昼景与秉烛夜读">
+        <span class="btn-dot celadon"></span><span id="label-light">晴窗昼景</span>
+      </button>
+      <button id="btn-tour" class="song-btn" type="button" title="开启或暂停自动漫游">
+        <span class="btn-dot gold"></span><span id="label-tour">自动雅游</span>
+      </button>
+      <button id="btn-enroll" class="seal-cta" type="button">招生与试听</button>
+    </div>
+  </header>
+
+  <!-- 悬停浮标 -->
+  <div id="hover-tip" class="hover-tip hidden">
+    <div id="hover-cat" class="hover-cat"></div>
+    <div id="hover-title" class="hover-title"></div>
+    <div class="hover-hint">点击走近赏析与教学拆解</div>
+  </div>
+
+  <!-- 底部操作提示与展区印章导航 -->
+  <footer class="hud-bottom">
+    <nav class="zone-nav" aria-label="展区导航">
+      <button class="zone-pill active" data-zone="overview" type="button">全览雅集</button>
+      <button class="zone-pill" data-zone="song" type="button">宋意双璧</button>
+      <button class="zone-pill" data-zone="jin" type="button">晋韵手卷</button>
+      <button class="zone-pill" data-zone="xiaokai" type="button">案头小楷</button>
+      <button class="zone-pill" data-zone="tangkai" type="button">唐楷筑基</button>
+      <button class="zone-pill" data-zone="studio" type="button">如绵书斋</button>
+    </nav>
+    <div class="controls-hint">左键拖拽环视 · 滚轮缩放 · 右键平移 · 点击任意书作展开赏析</div>
+  </footer>
+
+  <!-- 右侧宣纸赏析侧卷 -->
+  <aside id="detail-drawer" class="detail-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <span id="drawer-cat" class="drawer-cat"></span>
+      <button id="drawer-close" class="drawer-close" type="button" aria-label="关闭赏析">✕</button>
+    </div>
+    <div class="drawer-body">
+      <h2 id="drawer-title" class="drawer-title"></h2>
+      <p id="drawer-meta" class="drawer-meta"></p>
+
+      <div class="drawer-img-wrap">
+        <img id="drawer-img" src="" alt="" />
+      </div>
+
+      <div class="drawer-section">
+        <h3>形制与原作出处</h3>
+        <p id="drawer-origin"></p>
+      </div>
+      <div class="drawer-section">
+        <h3>教学笔法拆解</h3>
+        <p id="drawer-technique"></p>
+      </div>
+      <div class="drawer-section">
+        <h3>适合学员阶段</h3>
+        <p id="drawer-fit"></p>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button id="btn-prev-work" class="song-btn" type="button">← 上一件</button>
+      <button id="btn-next-work" class="song-btn" type="button">下一件 →</button>
+    </div>
+  </aside>
+
+  <!-- 招生与试听弹窗 -->
+  <div id="enroll-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-scroll">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="seal-stamp sm">招生</div>
+          <h2 id="modal-title">如绵书法工作室 · 招生简章与试听预约</h2>
+        </div>
+        <button id="modal-close" class="drawer-close" type="button" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-grid">
+        <div class="stage-card">
+          <div class="stage-tag">一阶 · 唐楷筑基</div>
+          <h3>七部名碑对照起步</h3>
+          <p>《颜勤礼碑》《九成宫》《雁塔圣教序》《倪宽赞》《孔子庙堂碑》《三门记》原帖与手写临作同框对照，先选对帖，再练提按与结字。</p>
+        </div>
+        <div class="stage-card">
+          <div class="stage-tag">二阶 · 案头小楷</div>
+          <h3>静心控笔与雅玩小品</h3>
+          <p>仿古宣《道德经》、瓷黄纸《心经》与圆形团扇三品，练手腕弹性与字内呼吸，穿插可装裱小品。</p>
+        </div>
+        <div class="stage-card">
+          <div class="stage-tag">三阶 · 晋宋行书</div>
+          <h3>手卷与条屏通篇章法</h3>
+          <p>由《兰亭序》晋韵入门，进阶《黄州寒食二首》手卷与《赤壁赋》四条屏，把握字势开合、枯润与落款钤印。</p>
+        </div>
+      </div>
+      <div class="modal-contact">
+        <div><strong>面向对象：</strong>成人书法爱好者、零基础入门学员、青少年毛笔基础培养</div>
+        <div><strong>预约试听（微信）：</strong>私信获取工作室预约微信（对外发布前替换为真实微信号）</div>
+        <div><strong>书斋到访：</strong>预约后发送课表与详细定位（对外发布前替换为真实地址）</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
